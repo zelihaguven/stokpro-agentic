@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Corner Label Works: woven labels in packs of 50</title>
+  <meta name="description" content="A made-up label maker. See the price and delivery time for the labels you need.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect y='4' width='24' height='16' fill='%23a8385d'/%3E%3Cpath d='M4 4v16M20 4v16' stroke='%23fff' stroke-width='1.5' stroke-dasharray='2.5 2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="script.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <header class="top">
+    <svg class="mark" viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="4"/><path d="M3 0v20M25 0v20"/></svg>
+    <strong>Corner Label Works</strong>
+  </header>
+  <main>
+    <div>
+      <h1>Woven shirt labels</h1>
+      <p class="lead">Sold in packs of 50.</p>
+    </div>
+    <section class="quote">
+      <label for="qty">How many labels do you need?</label>
+      <input id="qty" type="number" inputmode="numeric" min="1" max="2000" step="1" value="50">
+      <p id="summary" aria-live="polite"></p>
+      <table>
+        <thead><tr><th>Delivery</th><th>Arrives in</th><th>Price</th><th><span class="unseen">Order</span></th></tr></thead>
+        <tbody id="options"></tbody>
+      </table>
+    </section>
+    <p class="note">Demo data. This shop is made up. Nothing is paid or sent.</p>
+  </main>
+
+  <aside id="assistant" class="assistant" aria-labelledby="assistant-heading">
+    <h2 id="assistant-heading">Assistant</h2>
+    <p>Ask about prices and delivery.</p>
+    <p id="assistant-status" role="status">Connecting…</p>
+    <div id="agent-app">
+      <div data-ns-slot="chat"></div>
+      <details id="assistant-setup">
+        <summary>Assistant settings</summary>
+        <div data-ns-slot="header"></div>
+        <div data-ns-slot="settings"></div>
+        <div data-ns-slot="agents"></div>
+      </details>
+    </div>
+    <p class="note">Your messages and this page's data go to the AI provider you choose.</p>
+  </aside>
+</body>
+</html>

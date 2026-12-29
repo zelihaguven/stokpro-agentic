@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StokPro: how many labels to buy, and by when</title>
+  <meta name="description" content="Count what is left at the end of the day. StokPro tells you how many labels to buy and by when.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%2334508c'/%3E%3Cpath d='M16 8.5c-1-1.5-7-2-7 1s7 2 7 5-6.5 2.5-8 .5' fill='none' stroke='%23fff' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="script.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <header class="top">
+    <strong>StokPro</strong>
+    <span id="order-line"></span>
+    <button id="reset" type="button" class="quiet">Reset demo</button>
+  </header>
+
+  <main>
+    <section>
+      <div aria-live="polite">
+        <p id="saved" class="ok"></p>
+        <h1 id="headline"></h1>
+        <p id="advice" class="lead"></p>
+      </div>
+      <dl id="sum" class="sum"></dl>
+      <p id="next-time" class="note"></p>
+      <div id="get" class="buttons">
+        <button id="ask" type="button" class="primary big">Get prices</button>
+        <button id="example" type="button" class="quiet big">See an example</button>
+      </div>
+      <details id="ordered">
+        <summary>I already ordered</summary>
+        <form id="ordered-form" novalidate>
+          <p>For an order you placed by phone or on the label maker's site.</p>
+          <div class="fields">
+            <label>How many labels? <input name="qty" type="number" inputmode="numeric" min="1" step="1"></label>
+            <label>Arrives in how many working days? <input name="leadDays" type="number" inputmode="numeric" min="0" step="1"></label>
+            <label>Order number <input name="orderId" type="text" maxlength="40" autocomplete="off"><small>No number? Write who you ordered from.</small></label>
+          </div>
+          <p id="ordered-message" class="message" role="alert"></p>
+          <button type="submit" class="quiet">Write it down</button>
+        </form>
+      </details>
+      <p id="hint" class="hint" role="status"></p>
+      <div id="offers" class="offers" aria-live="polite"></div>
+      <ul id="orders" class="orders" aria-label="Orders on the way"></ul>
+    </section>
+
+    <form id="count-form" novalidate>
+      <h2 id="count-title">Today's count</h2>
+      <p>At the end of the day, count and save. The number to buy updates.</p>
+      <div class="fields">
+        <label>Shirts sewn in total <input name="sewn" type="number" inputmode="numeric" min="0" step="1"><small id="last-sewn"></small></label>
+        <label>Labels left in the box <input name="left" type="number" inputmode="numeric" min="0" step="1"><small id="last-left"></small></label>
+      </div>
+      <details>
+        <summary>Lost a box, or counting another day?</summary>
+        <div class="fields">
+          <label>Labels lost <input name="lost" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></label>
+          <label>Working day of the order <input name="day" type="number" inputmode="numeric" min="1" step="1"></label>
+        </div>
+      </details>
+      <p id="message" class="message" role="alert"></p>
+      <div class="buttons">
+        <button id="save" type="submit" class="quiet big">Save count</button>
+        <button id="fix" type="button" class="quiet">Fix last count</button>
+      </div>
+    </form>
+    <p class="note">Demo data. Label maker: <a id="seller" href="http://127.0.0.1:8080/">Corner Label Works</a></p>
+  </main>
+
+  <aside id="assistant" class="assistant" aria-labelledby="assistant-heading">
+    <h2 id="assistant-heading">Assistant</h2>
+    <p>It contacts the label maker for you.</p>
+    <p id="assistant-status" role="status">Connecting…</p>
+    <div id="agent-app">
+      <div data-ns-slot="chat"></div>
+      <details id="assistant-setup">
+        <summary>Assistant settings</summary>
+        <div data-ns-slot="header"></div>
+        <div data-ns-slot="settings"></div>
+        <div data-ns-slot="agents"></div>
+      </details>
+    </div>
+    <p class="note">Your messages and this page's data go to the AI provider you choose. You confirm every order yourself.</p>
+  </aside>
+</body>
+</html>

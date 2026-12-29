@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "labelmaker",
+      "front_man": "labelmaker_assistant",
+      "aliases": [
+        "labelmaker",
+        "labelmaker_assistant"
+      ],
+      "url": "labelmaker"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

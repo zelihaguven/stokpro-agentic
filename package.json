@@ -1,0 +1,11 @@
+{
+  "name": "stokpro-agentic",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"stokpro/tests/*.test.mjs\" \"labelmaker/tests/*.test.mjs\"",
+    "test:flow": "node tests/flow.mjs",
+    "build": "node scripts/build.mjs",
+    "addresses": "node scripts/set-addresses.mjs"
+  }
+}

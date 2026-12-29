@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "labelmaker"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}
