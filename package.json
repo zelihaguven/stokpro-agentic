@@ -7,5 +7,6 @@
     "test:flow": "node tests/flow.mjs",
     "build": "node scripts/build.mjs",
     "addresses": "node scripts/set-addresses.mjs"
-  }
+  },
+  "license": "Apache-2.0"
 }

@@ -83,4 +83,6 @@ Network addresses: `<stokpro address>/stokpro` and `<label maker address>/labelm
 
 ## Licenses
 
+This project is under Apache 2.0 (`LICENSE`).
+
 `runtime/` in both sites, and the parts of `site.js`, `styles.css` and the `.hocon` files adapted from the contest repository's templates, are under Apache 2.0 (`runtime/LICENSE.txt`). The Figtree font is under the SIL Open Font License (`fonts/LICENSE.txt`).
