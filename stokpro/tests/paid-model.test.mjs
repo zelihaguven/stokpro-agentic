@@ -147,3 +147,32 @@ test("a long answer is not cut off once it has started", async (t) => {
   assert.equal(sent[0].signal.aborted, false);
   assert.equal(await reply.text(), "data: [DONE]\n\n");
 });
+
+test("gives up on a refusal whose text never arrives", async (t) => {
+  quiet(t);
+  const post = await load();
+  const stalled = () => {
+    const { signal } = sent.at(-1);
+    return new Response(new ReadableStream({ start(c) { signal.addEventListener("abort", () => c.error(signal.reason)); } }), { status: 503 });
+  };
+  provider = answers(stalled, good);
+  assert.equal((await finish(t, post(request()))).reply.status, 200);
+  assert.equal(sent.length, 2);
+});
+
+test("does not wait for a quota that leaves the next try no time", async (t) => {
+  quiet(t);
+  const post = await load();
+  provider = quota("50s");
+  const { reply } = await finish(t, post(request()));
+  assert.equal(reply.status, 429);
+  assert.equal(sent.length, 1);
+});
+
+test("keeps a broken key out of the server log", async (t) => {
+  quiet(t);
+  const post = await load();
+  provider = () => { throw new TypeError('"Bearer secret-for-the-test" is an invalid header value'); };
+  assert.equal((await finish(t, post(request()))).reply.status, 503);
+  assert.doesNotMatch(JSON.stringify(console.error.mock.calls.map((c) => c.arguments)), /secret-for-the-test/);
+});

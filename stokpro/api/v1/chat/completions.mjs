@@ -13,6 +13,7 @@ const PER_SERVER = 400;
 // Google often says it is busy, or says nothing at all, and answers the next try at once.
 const TRIES = 3;
 const TRY_MS = 16_000; // For the start of the answer. Slow answers that worked took up to 12 seconds.
+const LEAST_MS = 10_000; // A try with less time than this is not worth starting.
 const PAUSE_MS = 1000; // Doubles after each try.
 const TOTAL_MS = 52_000; // Vercel stops the function at 60 seconds and shows its own error.
 
@@ -45,12 +46,16 @@ function sameSite(request) {
 
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 
-/** One try. Only the wait for the answer's start is limited, so a long answer is not cut off. */
+/** One try: { reply } or { status, text }. A good answer is limited only until it starts, so a long one is not cut off. */
 async function ask(options, visitorSignal, ms) {
   const tooSlow = new AbortController();
   const timer = setTimeout(() => tooSlow.abort(new DOMException("No answer in time", "TimeoutError")), ms);
   try {
-    return await fetch(PROVIDER, { ...options, signal: AbortSignal.any([visitorSignal, tooSlow.signal]) });
+    const reply = await fetch(PROVIDER, { ...options, signal: AbortSignal.any([visitorSignal, tooSlow.signal]) });
+    return reply.ok ? { reply } : { status: reply.status, text: await reply.text() };
+  } catch (error) {
+    // The error's own words can repeat the key, so they are left out.
+    return { status: 0, text: `${error.name} ${error.cause?.code ?? ""}` };
   } finally {
     clearTimeout(timer);
   }
@@ -69,21 +74,13 @@ function pauseAfter(status, text, tries) {
 async function askUntilAnswered(options, visitorSignal) {
   const end = Date.now() + TOTAL_MS;
   for (let tries = 1; ; tries += 1) {
-    let status = 0;
-    let text = "";
-    try {
-      const reply = await ask(options, visitorSignal, Math.min(TRY_MS, end - Date.now()));
-      if (reply.ok) return reply;
-      status = reply.status;
-      text = await reply.text();
-    } catch (error) {
-      text = String(error);
-    }
+    const { reply, status, text } = await ask(options, visitorSignal, Math.min(TRY_MS, end - Date.now()));
+    if (reply) return reply;
     if (visitorSignal.aborted) return { ok: false, status };
     // The provider's own words may describe the account, so only the server log gets them.
     console.error("Provider refused", status, `try ${tries}`, text.slice(0, 500));
     const pause = pauseAfter(status, text, tries);
-    if (tries === TRIES || pause === null || Date.now() + pause >= end) return { ok: false, status };
+    if (tries === TRIES || pause === null || Date.now() + pause + LEAST_MS > end) return { ok: false, status };
     await sleep(pause);
   }
 }
