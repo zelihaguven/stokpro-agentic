@@ -6,7 +6,7 @@ Small sewing workshops run out of labels in the middle of an order: 500 labels a
 
 *A real run: a live AI model answered. The sites ran on one computer.*
 
-Made for the [Open Agentic Web Challenge](https://github.com/cognizant-ai-labs/agentic-web). All shop names, stock and prices are made up. Nothing is paid or sent.
+Made for the [Open Agentic Web Challenge](https://github.com/cognizant-ai-labs/agentic-web), a hackathon by Cognizant AI Lab. Try it at https://stokpro-agentic.vercel.app. All shop names, stock and prices are made up. Nothing is paid or sent.
 
 | Folder | Site |
 | --- | --- |
