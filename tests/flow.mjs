@@ -80,7 +80,7 @@ async function open({ key = true } = {}) {
         modelError = error;
       }
     }
-    if (request.url().endsWith("/models")) return route.fulfill({ status: 200, headers: cors, json: { data: [{ id: "models/gemini-3.5-flash-lite" }] } });
+    if (request.url().endsWith("/models")) return route.fulfill({ status: 200, headers: cors, json: { data: [{ id: "models/gemini-3.8-flash" }] } });
     return route.fulfill({ status: 404, headers: cors, body: "" });
   });
   context.on("request", (request) => { if (request.url().startsWith(LABELS)) calls.labels += 1; });
