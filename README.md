@@ -22,7 +22,7 @@ Made for the [Open Agentic Web Challenge](https://github.com/cognizant-ai-labs/a
 
 ![Typing 20 instead of 170: the page asks whether 150 labels were really lost, and the number is corrected](docs/fix.gif)
 
-No AI account? The count, the forecast, "I already ordered" and **See an example** work without one. The example is written by hand and says so.
+No AI account? The count, the forecast, "I already ordered" and **See an example** work without one. The example is written by hand and says so. On the [live site](https://stokpro-agentic.vercel.app) the assistant needs no key either: the site pays for its model calls.
 
 ## How it meets the challenge
 
@@ -38,15 +38,16 @@ The count and the forecast work without a key. `stokpro/js/forecast.js` does all
 
 ## Run it
 
-Needs Node.js 22 and the contest repository next to this one:
+Needs Node.js 22 and the contest repository next to this one. The files hold the live addresses, so the second command brings back the local ones, and a visitor's own key for the assistant:
 
 ```shell
 git clone https://github.com/cognizant-ai-labs/agentic-web ../agentic-web
+git checkout 633da3f -- stokpro/agent-manifest.json stokpro/stokpro.hocon stokpro/stokpro.network.json stokpro/index.html labelmaker/bridge/bridge-actions.js
 node ../agentic-web/skills/agentify-website/scripts/serve_site.mjs labelmaker --port 8080 --open-as 127.0.0.1
 node ../agentic-web/skills/agentify-website/scripts/serve_site.mjs stokpro --port 8081 --open-as localhost
 ```
 
-Run each server in its own terminal, then open http://localhost:8081/. For the assistant, open **Assistant settings** and add your own key. Use one with a low spending limit. The default with a Google AI Studio key is `models/gemini-3.8-flash`; other models and providers can be picked there. The whole order was tried once each, through OpenRouter, with Gemini 3.8 Flash and Claude Haiku 5.5. A Google AI Studio key has not been tried yet. Your messages and the page data the assistant reads go to the provider you pick. To stop, select **Delete setup** and close the tab.
+Run each server in its own terminal, then open http://localhost:8081/. Before you commit, go back to the live addresses with `git restore --source=HEAD --staged --worktree stokpro labelmaker`, which also drops your other uncommitted changes in those folders. For the assistant, open **Assistant settings** and add your own key. Use one with a low spending limit. The default with a Google AI Studio key is `models/gemini-3.8-flash`; other models and providers can be picked there. The whole order was tried once each, through OpenRouter, with Gemini 3.8 Flash and Claude Haiku 5.5. A Google AI Studio key pasted on the page has not been tried yet. Your messages and the page data the assistant reads go to the provider you pick. To stop, select **Delete setup** and close the tab.
 
 Try:
 
@@ -58,20 +59,20 @@ Try:
 
 ```shell
 npm test                    # the forecast, the saved record and the shop's rules
-npm run test:flow           # the whole story in a browser, with a scripted model (needs Playwright)
+npm run test:flow           # the whole story in a browser, with a scripted model (needs Playwright and the local addresses)
 npm run build -- --check    # the agent networks
 ```
 
 ## Put it online
 
-Each folder is its own static site and needs its own address: on a shared address the assistant would not ask before contacting the label maker. On Vercel, make two projects from this repository, with the root directories `labelmaker` and `stokpro`. `vercel.json` sets the headers; it has not been tried on Vercel yet. Once both addresses are known:
+Each folder is its own static site and needs its own address: on a shared address the assistant would not ask before contacting the label maker. On Vercel, make two projects from this repository, with the root directories `labelmaker` and `stokpro`. `vercel.json` sets the headers. This project runs that way at https://stokpro-agentic.vercel.app and https://corner-label-works.vercel.app. For your own copy, once both addresses are known:
 
 ```shell
 npm run addresses -- https://<stokpro address> https://<label maker address>
 npm run build
 ```
 
-**Letting visitors use the assistant without a key.** Add `--site-pays` to the addresses command and set `GEMINI_API_KEY` as a secret environment variable on the StokPro project only. `stokpro/api/v1/chat/completions.mjs` then calls Gemini (`models/gemini-3.5-flash-lite`) from the server; the key never reaches the page. When Gemini is busy, it tries up to three times. It serves only its own page's requests, fixes the model, and limits each visitor, but scripts can fake those headers, so also set a monthly spend cap in Google AI Studio. Tested with a stand-in for Google, not with a real key or on Vercel yet.
+**Letting visitors use the assistant without a key.** Add `--site-pays` to the addresses command and set `GEMINI_API_KEY` as a secret environment variable on the StokPro project only. `stokpro/api/v1/chat/completions.mjs` then calls Gemini (`models/gemini-3.5-flash-lite`) from the server; the key never reaches the page. When Gemini is busy, it tries up to three times. It serves only its own page's requests, fixes the model, and limits each visitor, but scripts can fake those headers, so also set a monthly spend cap in Google AI Studio. Tried on Vercel with a real free tier key on 30 December 2026: all five test orders went through, in 44 to 74 seconds. That key was limited to 15 requests a minute and one order takes about 11, so turn on billing if several visitors may come at once.
 
 Deploy `labelmaker/` first, then `stokpro/`, and check both with `conformance/check_site.mjs` from the contest repository.
 
@@ -79,7 +80,7 @@ Network addresses: `<stokpro address>/stokpro` and `<label maker address>/labelm
 
 ## Limits
 
-- One order and one material, in one browser. There is no server.
+- One order and one material, in one browser. The count and the orders are saved only there. The only server code passes the assistant's messages to Gemini.
 - The assistant works only while the page is open.
 - The visitor allows every contact with the label maker on a card, and confirms every order in its window.
 
