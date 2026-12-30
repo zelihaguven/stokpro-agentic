@@ -46,7 +46,7 @@ node ../agentic-web/skills/agentify-website/scripts/serve_site.mjs labelmaker --
 node ../agentic-web/skills/agentify-website/scripts/serve_site.mjs stokpro --port 8081 --open-as localhost
 ```
 
-Run each server in its own terminal, then open http://localhost:8081/. For the assistant, open **Assistant settings** and add your own key. Use one with a low spending limit. The default is Gemini (`models/gemini-3.6-flash`) with a Google AI Studio key; other providers can be picked there. The whole order was tried once each, through OpenRouter, with Gemini 3.8 Flash and Claude Haiku 5.5. A Google AI Studio key has not been tried yet. Your messages and the page data the assistant reads go to the provider you pick. To stop, select **Delete setup** and close the tab.
+Run each server in its own terminal, then open http://localhost:8081/. For the assistant, open **Assistant settings** and add your own key. Use one with a low spending limit. The default is Gemini (`models/gemini-3.5-flash-lite`) with a Google AI Studio key; other providers can be picked there. The whole order was tried once each, through OpenRouter, with Gemini 3.8 Flash and Claude Haiku 5.5. A Google AI Studio key has not been tried yet. Your messages and the page data the assistant reads go to the provider you pick. To stop, select **Delete setup** and close the tab.
 
 Try:
 
