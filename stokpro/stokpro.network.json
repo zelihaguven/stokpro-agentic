@@ -16,7 +16,7 @@
     "version": 1
   },
   "link_labels": {
-    "http://127.0.0.1:8080/labelmaker": "Corner Label Works"
+    "https://corner-label-works.vercel.app/labelmaker": "Corner Label Works"
   },
   "commondefs": {
     "replacement_strings": {
@@ -50,7 +50,7 @@
         "website_fill_count_form",
         "website_check_offer",
         "website_record_order",
-        "http://127.0.0.1:8080/labelmaker"
+        "https://corner-label-works.vercel.app/labelmaker"
       ]
     },
     {

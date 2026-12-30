@@ -4,7 +4,7 @@ import { OFFER_ACTION } from "../offer-action.js";
 import { ORDER_ACTION } from "./order-window.js";
 
 /** The sites allowed to ask and to order: StokPro, as an exact origin. */
-const CALLERS = ["http://localhost:8081"];
+const CALLERS = ["https://stokpro-agentic.vercel.app"];
 
 export function registerActions(actions) {
   for (const action of [OFFER_ACTION, ORDER_ACTION]) {

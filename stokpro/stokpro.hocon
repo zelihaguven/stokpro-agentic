@@ -12,7 +12,7 @@
 
     # The name on the consent card. scripts/set-addresses.mjs changes this address.
     "link_labels": {
-        "http://127.0.0.1:8080/labelmaker": "Corner Label Works"
+        "https://corner-label-works.vercel.app/labelmaker": "Corner Label Works"
     },
 
     "commondefs": {
@@ -79,7 +79,7 @@ How to work:
 {partner_rules}
 {cruse_rules}
 """,
-            "tools": ["website_get_stock_state", "website_fill_count_form", "website_check_offer", "website_record_order", "http://127.0.0.1:8080/labelmaker"]
+            "tools": ["website_get_stock_state", "website_fill_count_form", "website_check_offer", "website_record_order", "https://corner-label-works.vercel.app/labelmaker"]
         }
     ]
 }

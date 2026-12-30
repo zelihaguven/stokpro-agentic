@@ -18,12 +18,13 @@
     }
   ],
   "llm_router": {
-    "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+    "base_url": "https://stokpro-agentic.vercel.app/api/v1",
     "mock": false,
-    "byok_router": "https://generativelanguage.googleapis.com/v1beta/openai"
+    "byok_router": "https://generativelanguage.googleapis.com/v1beta/openai",
+    "publisher_funded": true
   },
   "allowed_peers": [
-    "http://127.0.0.1:8080"
+    "https://corner-label-works.vercel.app"
   ],
   "peer_policy": {
     "mode": "closed",
