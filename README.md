@@ -2,9 +2,9 @@
 
 Small sewing workshops run out of labels in the middle of an order: 500 labels are bought for 500 shirts, but some get lost or spoiled. StokPro works out from an end of day count how many labels to buy and by when, and its assistant asks the label maker's assistant for prices and delivery times. The order is confirmed in the label maker's own window.
 
-[![Video: the labels run out at shirt 454 of 500](docs/video.jpg)](docs/video.mp4)
+[![The video without sound: labels run out at shirt 454 of 500, StokPro says to buy 50, two agents talk after the visitor allows it, and the order is confirmed at the label maker](docs/video.gif)](docs/video.mp4)
 
-*Press the picture for a 46 second video with music: the problem, one order, how the two sites talk, and the code behind it. Its screens are from one real order on the live sites, with the waits cut.*
+*[Watch it with music](docs/video.mp4), 46 seconds: the problem, one order, how the two sites talk, and the code behind it. Its screens are from one real order on the live sites, with the waits cut.*
 
 ![One order: the page says to buy 50 labels, the assistant asks the label maker, two deliveries come back, the buyer confirms, and the labels are on the way](docs/order.gif)
 
