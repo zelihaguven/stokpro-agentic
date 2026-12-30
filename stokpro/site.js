@@ -49,6 +49,9 @@ export class AssistantMount {
       // Without a key the chat cannot answer, so the page shows only the way to connect it.
       document.querySelector("#agent-app").classList.toggle("needs-key", needsKey);
       document.querySelector("#assistant-setup").open = false; // Opens when the visitor needs it.
+      if (booted.engine.publisherFundedLLM) {
+        document.querySelector("#assistant-data").textContent = "Your messages and this page's data go to Google Gemini, which may use them to improve its products. Do not type private data. You confirm every order yourself.";
+      }
       if (!needsKey) {
         AssistantMount.greet();
       }
