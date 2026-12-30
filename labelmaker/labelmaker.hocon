@@ -6,7 +6,7 @@
     },
 
     # Used when the visitor picks no model. It matches the router in agent-manifest.json.
-    "llm_config": { "model_name": "models/gemini-3.8-flash" },
+    "llm_config": { "model_name": "models/gemini-3.6-flash" },
     "max_steps": 12,
     "cruse": { "version": 1 },
 

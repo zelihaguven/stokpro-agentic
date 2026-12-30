@@ -4,7 +4,7 @@
 // itself, and limits size and pace. The counts below live in one server's memory, so they
 // slow abuse down but do not stop it: the real cap is the monthly spend cap set on the project in Google AI Studio.
 const PROVIDER = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
-const MODEL = "models/gemini-3.8-flash";
+const MODEL = "models/gemini-3.6-flash";
 const MAX_BYTES = 200_000;
 const MAX_TOKENS = 4096;
 const WINDOW_MS = 10 * 60 * 1000;

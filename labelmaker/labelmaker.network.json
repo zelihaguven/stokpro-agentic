@@ -8,7 +8,7 @@
     ]
   },
   "llm_config": {
-    "model_name": "models/gemini-3.8-flash"
+    "model_name": "models/gemini-3.6-flash"
   },
   "max_steps": 12,
   "cruse": {

@@ -23,7 +23,7 @@ test("sends the site's key, and picks the model and the length itself", async ()
   assert.equal(await reply.text(), "data: [DONE]\n\n");
   assert.equal(sent[0].headers.Authorization, "Bearer secret-for-the-test");
   const body = JSON.parse(sent[0].body);
-  assert.deepEqual([body.model, body.max_tokens, body.n], ["models/gemini-3.8-flash", 4096, undefined]);
+  assert.deepEqual([body.model, body.max_tokens, body.n], ["models/gemini-3.6-flash", 4096, undefined]);
 });
 
 test("refuses other sites, broken or huge requests, and a missing key, and calls nobody", async () => {
