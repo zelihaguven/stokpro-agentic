@@ -10,6 +10,11 @@ const MAX_TOKENS = 4096;
 const WINDOW_MS = 10 * 60 * 1000;
 const PER_VISITOR = 60; // One order takes about 10 calls.
 const PER_SERVER = 400;
+// Google often says it is busy, or says nothing at all, and answers the next try at once.
+const TRIES = 3;
+const TRY_MS = 16_000; // For the start of the answer. Slow answers that worked took up to 12 seconds.
+const PAUSE_MS = 1000; // Doubles after each try.
+const TOTAL_MS = 52_000; // Vercel stops the function at 60 seconds and shows its own error.
 
 let windowStart = 0;
 let total = 0;
@@ -38,6 +43,51 @@ function sameSite(request) {
   }
 }
 
+const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
+
+/** One try. Only the wait for the answer's start is limited, so a long answer is not cut off. */
+async function ask(options, visitorSignal, ms) {
+  const tooSlow = new AbortController();
+  const timer = setTimeout(() => tooSlow.abort(new DOMException("No answer in time", "TimeoutError")), ms);
+  try {
+    return await fetch(PROVIDER, { ...options, signal: AbortSignal.any([visitorSignal, tooSlow.signal]) });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** How long to wait before the next try, or null when another try cannot help. */
+function pauseAfter(status, text, tries) {
+  if (status === 429) {
+    const seconds = text.match(/"retryDelay":\s*"([\d.]+)s"/)?.[1];
+    return seconds ? Number(seconds) * 1000 + 500 : null;
+  }
+  return status === 0 || status >= 500 ? PAUSE_MS * 2 ** (tries - 1) : null;
+}
+
+/** Asks until the provider answers. Returns its answer, or { status } of the last refusal, 0 for silence. */
+async function askUntilAnswered(options, visitorSignal) {
+  const end = Date.now() + TOTAL_MS;
+  for (let tries = 1; ; tries += 1) {
+    let status = 0;
+    let text = "";
+    try {
+      const reply = await ask(options, visitorSignal, Math.min(TRY_MS, end - Date.now()));
+      if (reply.ok) return reply;
+      status = reply.status;
+      text = await reply.text();
+    } catch (error) {
+      text = String(error);
+    }
+    if (visitorSignal.aborted) return { ok: false, status };
+    // The provider's own words may describe the account, so only the server log gets them.
+    console.error("Provider refused", status, `try ${tries}`, text.slice(0, 500));
+    const pause = pauseAfter(status, text, tries);
+    if (tries === TRIES || pause === null || Date.now() + pause >= end) return { ok: false, status };
+    await sleep(pause);
+  }
+}
+
 export async function POST(request) {
   const key = process.env.GEMINI_API_KEY;
   if (!key) return refuse(503, "The assistant is switched off. You can add your own key in Assistant settings.");
@@ -58,21 +108,14 @@ export async function POST(request) {
   if (!Array.isArray(body?.messages) || body.messages.length === 0) return refuse(400, "The request has no messages.");
 
   const { messages, tools, tool_choice } = body;
-  let reply;
-  try {
-    reply = await fetch(PROVIDER, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-      body: JSON.stringify({ model: MODEL, messages, tools, tool_choice, stream: true, max_tokens: MAX_TOKENS }),
-      signal: request.signal,
-    });
-  } catch {
-    return refuse(502, "The AI provider did not answer. Try again in a moment.");
-  }
+  const reply = await askUntilAnswered({
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+    body: JSON.stringify({ model: MODEL, messages, tools, tool_choice, stream: true, max_tokens: MAX_TOKENS }),
+  }, request.signal);
   if (!reply.ok) {
-    // The provider's own words may describe the account, so only the server log gets them.
-    console.error("Provider refused", reply.status, (await reply.text()).slice(0, 500));
-    if (reply.status === 429) return refuse(429, "Today's free assistant is used up. You can add your own key in Assistant settings.");
+    if (reply.status === 429) return refuse(429, "The free assistant has reached its limit. Try again in a minute, or add your own key in Assistant settings.");
+    if (reply.status === 0 || reply.status >= 500) return refuse(503, "The AI provider is busy. Try again in a minute, or add your own key in Assistant settings.");
     return refuse(502, "The AI provider refused the request. You can add your own key in Assistant settings.");
   }
   return new Response(reply.body, { headers: { "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-store" } });

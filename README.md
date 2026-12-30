@@ -71,7 +71,7 @@ npm run addresses -- https://<stokpro address> https://<label maker address>
 npm run build
 ```
 
-**Letting visitors use the assistant without a key.** Add `--site-pays` to the addresses command and set `GEMINI_API_KEY` as a secret environment variable on the StokPro project only. `stokpro/api/v1/chat/completions.mjs` then calls Gemini (`models/gemini-3.5-flash-lite`) from the server; the key never reaches the page. It serves only its own page's requests, fixes the model, and limits each visitor, but scripts can fake those headers, so also set a monthly spend cap in Google AI Studio. Tested with a stand-in for Google, not with a real key or on Vercel yet.
+**Letting visitors use the assistant without a key.** Add `--site-pays` to the addresses command and set `GEMINI_API_KEY` as a secret environment variable on the StokPro project only. `stokpro/api/v1/chat/completions.mjs` then calls Gemini (`models/gemini-3.5-flash-lite`) from the server; the key never reaches the page. When Gemini is busy, it tries up to three times. It serves only its own page's requests, fixes the model, and limits each visitor, but scripts can fake those headers, so also set a monthly spend cap in Google AI Studio. Tested with a stand-in for Google, not with a real key or on Vercel yet.
 
 Deploy `labelmaker/` first, then `stokpro/`, and check both with `conformance/check_site.mjs` from the contest repository.
 

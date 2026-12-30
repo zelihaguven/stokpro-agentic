@@ -56,3 +56,94 @@ test("never shows the visitor the provider's error text", async (t) => {
   assert.doesNotMatch(await reply.text(), /12345/);
   provider = () => new Response("data: [DONE]\n\n");
 });
+
+/** Runs a request to its end while the clock is moved by hand, and says how long it took. */
+async function finish(t, reply) {
+  let done = false;
+  reply.finally(() => { done = true; });
+  let seconds = 0;
+  for (; !done && seconds < 120; seconds += 1) {
+    t.mock.timers.tick(1000);
+    await new Promise(setImmediate);
+  }
+  assert.ok(done, "the request never ended");
+  return { reply: await reply, seconds };
+}
+const quiet = (t) => { t.mock.method(console, "error", () => {}); t.mock.timers.enable({ apis: ["setTimeout", "Date"] }); };
+const answers = (...list) => () => { const next = list.length > 1 ? list.shift() : list[0]; return next(); };
+const good = () => new Response("data: [DONE]\n\n");
+const busy = () => new Response("high demand", { status: 503 });
+const quota = (delay) => () => new Response(JSON.stringify([{ error: { code: 429, details: [{ "@type": "type.googleapis.com/google.rpc.RetryInfo", retryDelay: delay }] } }]), { status: 429 });
+/** Never answers, until the caller gives up. */
+const silent = () => new Promise((_, fail) => { const { signal } = sent.at(-1); signal.addEventListener("abort", () => fail(signal.reason)); });
+
+test("tries again when the provider is busy, and the visitor sees only the answer", async (t) => {
+  quiet(t);
+  const post = await load();
+  provider = answers(busy, busy, good);
+  const { reply } = await finish(t, post(request()));
+  assert.equal(reply.status, 200);
+  assert.equal(await reply.text(), "data: [DONE]\n\n");
+  assert.equal(sent.length, 3);
+});
+
+test("gives up on a silent try and starts another", async (t) => {
+  quiet(t);
+  const post = await load();
+  provider = answers(silent, good);
+  const { reply } = await finish(t, post(request()));
+  assert.equal(reply.status, 200);
+  assert.equal(sent.length, 2);
+});
+
+test("stops before the host's 60 second limit, with a message a visitor can read", async (t) => {
+  quiet(t);
+  const post = await load();
+  for (const never of [silent, busy]) {
+    sent = [];
+    provider = never;
+    const { reply, seconds } = await finish(t, post(request()));
+    assert.equal(reply.status, 503);
+    assert.match(await reply.text(), /busy/);
+    assert.ok(seconds < 55, `took ${seconds} seconds`);
+    assert.equal(sent.length, 3);
+  }
+});
+
+test("waits as long as the provider asks when the minute's quota is used up, if that fits", async (t) => {
+  quiet(t);
+  const post = await load();
+  provider = answers(quota("12.5s"), good);
+  const waited = await finish(t, post(request()));
+  assert.equal(waited.reply.status, 200);
+  assert.ok(waited.seconds >= 13, `took ${waited.seconds} seconds`);
+  sent = [];
+  provider = quota("3600s");
+  const refused = await finish(t, post(request()));
+  assert.equal(refused.reply.status, 429);
+  assert.equal(sent.length, 1);
+});
+
+test("does not repeat a request the provider calls wrong, or one the visitor left", async (t) => {
+  quiet(t);
+  const post = await load();
+  provider = () => new Response("bad key", { status: 400 });
+  assert.equal((await finish(t, post(request()))).reply.status, 502);
+  assert.equal(sent.length, 1);
+
+  sent = [];
+  const visitor = new AbortController();
+  provider = () => { visitor.abort(); return busy(); };
+  await finish(t, post(new Request(request(), { signal: visitor.signal })));
+  assert.equal(sent.length, 1);
+});
+
+test("a long answer is not cut off once it has started", async (t) => {
+  quiet(t);
+  const post = await load();
+  provider = good;
+  const { reply } = await finish(t, post(request()));
+  t.mock.timers.tick(59_000);
+  assert.equal(sent[0].signal.aborted, false);
+  assert.equal(await reply.text(), "data: [DONE]\n\n");
+});
